@@ -2,16 +2,27 @@ from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from uuid import UUID
+from contextlib import asynccontextmanager
 
-from src.database.orm import start_mappers
-from src.database.session import get_db
+from src.database.orm import metadata, start_mappers
+from src.database.session import engine, get_db
 from src.database.sqlalchemy_repository import UserRepository
 from src.domain.exceptions import UserAlreadyExistsError, UserNotFoundError
 from src.domain.model import User
 from src.domain.service import UserService
 
-start_mappers()
-app = FastAPI(title="API de Gerenciamento de Usuários")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        start_mappers()
+    except Exception:
+        pass
+    
+    metadata.create_all(bind=engine)
+    
+    yield
+
+app = FastAPI(title="API de Gerenciamento de Usuários", lifespan=lifespan)
 
 
 @app.exception_handler(UserNotFoundError)
