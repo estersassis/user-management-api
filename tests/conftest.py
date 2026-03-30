@@ -5,7 +5,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from src.main import app
-from src.database.session import get_db
+from src.database.session import get_db, redis_client
 from src.database.orm import metadata, start_mappers
 
 
@@ -33,6 +33,11 @@ def session():
 
 @pytest.fixture
 def client(session):
+    try:
+        redis_client.flushdb()
+    except Exception:
+        pass
+
     def override_get_db():
         try:
             yield session
@@ -43,3 +48,8 @@ def client(session):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+    try:
+        redis_client.flushdb()
+    except Exception:
+        pass
