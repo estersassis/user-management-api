@@ -12,16 +12,18 @@ from src.domain.exceptions import UserAlreadyExistsError, UserNotFoundError
 from src.domain.model import User
 from src.domain.service import UserService
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
         start_mappers()
     except Exception:
         pass
-    
+
     metadata.create_all(bind=engine)
-    
+
     yield
+
 
 app = FastAPI(title="API de Gerenciamento de Usuários", lifespan=lifespan)
 
@@ -30,31 +32,40 @@ app = FastAPI(title="API de Gerenciamento de Usuários", lifespan=lifespan)
 async def user_not_found_handler(_request: Request, exc: UserNotFoundError):
     return JSONResponse(status_code=exc.code, content={"detail": exc.message})
 
+
 @app.exception_handler(UserAlreadyExistsError)
 async def user_already_exists_handler(_request: Request, exc: UserAlreadyExistsError):
     return JSONResponse(status_code=exc.code, content={"detail": exc.message})
 
-def get_user_service(db: Session = Depends(get_db), redis_client = Depends(get_redis)):
+
+def get_user_service(db: Session = Depends(get_db), redis_client=Depends(get_redis)):
     repo = UserRepository(db)
     cache = RedisUserCache(redis_client)
     return UserService(repo, cache)
+
 
 @app.post("/usuarios", response_model=User, status_code=201)
 def create_user(user: User, user_service: UserService = Depends(get_user_service)):
     return user_service.create_user(user)
 
+
 @app.get("/usuarios/{user_id}", response_model=User)
 def get_user(user_id: UUID, user_service: UserService = Depends(get_user_service)):
     return user_service.get_user(user_id)
+
 
 @app.get("/usuarios", response_model=list[User])
 def list_users(user_service: UserService = Depends(get_user_service)):
     return user_service.list_users()
 
+
 @app.put("/usuarios/{user_id}", response_model=User)
-def update_user(user: User, user_id: UUID, user_service: UserService = Depends(get_user_service)):
+def update_user(
+    user: User, user_id: UUID, user_service: UserService = Depends(get_user_service)
+):
     user.id = user_id
     return user_service.update_user(user)
+
 
 @app.delete("/usuarios/{user_id}", status_code=200)
 def delete_user(user_id: UUID, user_service: UserService = Depends(get_user_service)):

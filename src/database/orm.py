@@ -25,6 +25,7 @@ class UserORM:
 
 _mappers_started = False
 
+
 def start_mappers():
     global _mappers_started
     if _mappers_started:

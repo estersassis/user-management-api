@@ -9,12 +9,14 @@ Base = declarative_base()
 
 redis_client = redis.from_url(settings.REDIS_URL, decode_responses=True)
 
+
 def get_db():
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
+
 
 def get_redis():
     try:

@@ -2,6 +2,7 @@ from src.core.repository import AbstractRepository
 from src.domain.model import User
 from uuid import UUID
 
+
 class FakerUserRepository(AbstractRepository):
     def __init__(self, users=None):
         self.users = list(users or [])

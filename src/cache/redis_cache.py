@@ -28,7 +28,9 @@ class RedisUserCache(AbstractUserCache):
 
     def set_user(self, user: User) -> None:
         try:
-            self.redis_client.setex(self._user_key(user.id), self.TTL_SECONDS, user.model_dump_json())
+            self.redis_client.setex(
+                self._user_key(user.id), self.TTL_SECONDS, user.model_dump_json()
+            )
         except RedisError:
             return None
 
@@ -46,7 +48,9 @@ class RedisUserCache(AbstractUserCache):
     def set_users(self, users: list[User]) -> None:
         try:
             users_payload = [user.model_dump(mode="json") for user in users]
-            self.redis_client.setex(self.USERS_KEY, self.TTL_SECONDS, json.dumps(users_payload))
+            self.redis_client.setex(
+                self.USERS_KEY, self.TTL_SECONDS, json.dumps(users_payload)
+            )
         except RedisError:
             return None
 

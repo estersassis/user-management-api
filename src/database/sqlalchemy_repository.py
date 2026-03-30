@@ -7,22 +7,12 @@ from uuid import UUID
 class UserRepository(AbstractRepository):
     def __init__(self, session):
         self.session = session
-    
+
     def to_orm(self, user: User) -> UserORM:
-        return UserORM(
-            id=user.id,
-            name=user.name,
-            email=user.email,
-            age=user.age
-        )
-    
+        return UserORM(id=user.id, name=user.name, email=user.email, age=user.age)
+
     def to_domain(self, user: UserORM) -> User:
-        return User(
-            id=user.id,
-            name=user.name,
-            email=user.email,
-            age=user.age
-        )
+        return User(id=user.id, name=user.name, email=user.email, age=user.age)
 
     def add(self, user: User):
         self.session.add(self.to_orm(user))
@@ -40,7 +30,7 @@ class UserRepository(AbstractRepository):
     def update(self, user: User):
         self.session.merge(self.to_orm(user))
         self.session.commit()
-    
+
     def delete(self, reference: UUID):
         row = self.session.query(UserORM).filter_by(id=reference).first()
         if row is not None:

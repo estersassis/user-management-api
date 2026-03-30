@@ -4,8 +4,13 @@ from src.domain.model import User
 from src.domain.exceptions import UserAlreadyExistsError, UserNotFoundError
 from uuid import UUID
 
+
 class UserService:
-    def __init__(self, user_repository: AbstractRepository, user_cache: AbstractUserCache | None = None):
+    def __init__(
+        self,
+        user_repository: AbstractRepository,
+        user_cache: AbstractUserCache | None = None,
+    ):
         self.user_repository = user_repository
         self.user_cache = user_cache or NoOpUserCache()
 

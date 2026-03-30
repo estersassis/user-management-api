@@ -11,4 +11,5 @@ class Settings(BaseSettings):
     REDIS_URL: str
     PROJECT_NAME: str = "User Management API"
 
+
 settings = Settings()
