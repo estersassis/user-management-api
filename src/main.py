@@ -13,6 +13,7 @@ from src.domain.model import User
 from src.domain.service import UserService
 
 
+# Lifespan handler to create the database without needing to run migrations
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -38,9 +39,12 @@ async def user_already_exists_handler(_request: Request, exc: UserAlreadyExistsE
     return JSONResponse(status_code=exc.code, content={"detail": exc.message})
 
 
-def get_user_service(db: Session = Depends(get_db), redis_client=Depends(get_redis)):
+def get_user_service(db: Session = Depends(get_db), cache_client=Depends(get_redis)):
+    """
+    Get the user service with the database and cache clients.
+    """
     repo = UserRepository(db)
-    cache = RedisUserCache(redis_client)
+    cache = RedisUserCache(cache_client)
     return UserService(repo, cache)
 
 
