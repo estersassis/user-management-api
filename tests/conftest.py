@@ -2,15 +2,17 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from src.main import app
 from src.database.session import get_db
 from src.database.orm import metadata, start_mappers
 
-TEST_SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
+
 test_engine = create_engine(
-    TEST_SQLALCHEMY_DATABASE_URL, 
-    connect_args={"check_same_thread": False}
+    "sqlite://",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
 )
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
 
