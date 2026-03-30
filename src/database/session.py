@@ -9,14 +9,22 @@ Base = declarative_base()
 
 redis_client = redis.from_url(settings.REDIS_URL, decode_responses=True)
 
+
 def get_db():
+    """
+    Get a database session.
+    """
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
 
+
 def get_redis():
+    """
+    Get a Redis client.
+    """
     try:
         yield redis_client
     finally:

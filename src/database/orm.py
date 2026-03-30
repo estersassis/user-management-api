@@ -25,7 +25,11 @@ class UserORM:
 
 _mappers_started = False
 
+
 def start_mappers():
+    """
+    Start the mappers for the database.
+    """
     global _mappers_started
     if _mappers_started:
         return

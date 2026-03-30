@@ -8,7 +8,6 @@ from src.main import app
 from src.database.session import get_db, redis_client
 from src.database.orm import metadata, start_mappers
 
-
 test_engine = create_engine(
     "sqlite://",
     connect_args={"check_same_thread": False},
@@ -21,6 +20,7 @@ try:
 except Exception:
     pass
 
+
 @pytest.fixture
 def session():
     metadata.create_all(bind=test_engine)
@@ -30,6 +30,7 @@ def session():
     finally:
         db.close()
         metadata.drop_all(bind=test_engine)
+
 
 @pytest.fixture
 def client(session):
@@ -43,7 +44,7 @@ def client(session):
             yield session
         finally:
             pass
-    
+
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as c:
         yield c
