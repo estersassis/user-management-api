@@ -1,20 +1,50 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import text
-import redis
-from src.database.session import get_db, redis_client
+from uuid import UUID
 
-app = FastAPI(title="User Management API")
+from src.database.orm import start_mappers
+from src.database.session import get_db
+from src.database.sqlalchemy_repository import UserRepository
+from src.domain.exceptions import UserAlreadyExistsError, UserNotFoundError
+from src.domain.model import User
+from src.domain.service import UserService
 
-@app.get("/health")
-def health_check(db: Session = Depends(get_db)):
-    db.execute(text("SELECT 1"))
-    
-    redis_client.set("health_check", "ok", ex=10)
-    redis_val = redis_client.get("health_check")
-    
-    return {
-        "status": "online",
-        "database": "connected",
-        "redis": f"connected (value: {redis_val})"
-    }
+start_mappers()
+app = FastAPI(title="API de Gerenciamento de Usuários")
+
+
+@app.exception_handler(UserNotFoundError)
+async def user_not_found_handler(_request: Request, exc: UserNotFoundError):
+    return JSONResponse(status_code=exc.code, content={"detail": exc.message})
+
+
+@app.exception_handler(UserAlreadyExistsError)
+async def user_already_exists_handler(_request: Request, exc: UserAlreadyExistsError):
+    return JSONResponse(status_code=exc.code, content={"detail": exc.message})
+
+def get_user_service(db: Session = Depends(get_db)):
+    repo = UserRepository(db)
+    return UserService(repo)
+
+@app.post("/usuarios", response_model=User, status_code=201)
+def create_user(user: User, user_service: UserService = Depends(get_user_service)):
+    return user_service.create_user(user)
+
+@app.get("/usuarios/{user_id}", response_model=User)
+def get_user(user_id: UUID, user_service: UserService = Depends(get_user_service)):
+    return user_service.get_user(user_id)
+
+@app.get("/usuarios", response_model=list[User])
+def list_users(user_service: UserService = Depends(get_user_service)):
+    return user_service.list_users()
+
+@app.put("/usuarios/{user_id}", response_model=User)
+def update_user(user: User, user_id: UUID, user_service: UserService = Depends(get_user_service)):
+    user.id = user_id
+    return user_service.update_user(user)
+
+@app.delete("/usuarios/{user_id}", status_code=200)
+def delete_user(user_id: UUID, user_service: UserService = Depends(get_user_service)):
+    user_service.delete_user(user_id)
+    return None

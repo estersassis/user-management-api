@@ -1,13 +1,15 @@
 import re
 from uuid import UUID, uuid4
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class User(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     id: UUID = Field(default_factory=uuid4)
-    name: str = Field(serialization_alias="nome")
-    email: str = Field(serialization_alias="email")
-    age: int = Field(serialization_alias="idade")
+    name: str = Field(validation_alias="nome", serialization_alias="nome")
+    email: str = Field(validation_alias="email", serialization_alias="email")
+    age: int = Field(validation_alias="idade", serialization_alias="idade")
 
     @field_validator("email")
     def validate_email(cls, v):
