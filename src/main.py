@@ -5,8 +5,9 @@ from uuid import UUID
 from contextlib import asynccontextmanager
 
 from src.database.orm import metadata, start_mappers
-from src.database.session import engine, get_db
+from src.database.session import engine, get_db, get_redis
 from src.database.sqlalchemy_repository import UserRepository
+from src.cache.redis_cache import RedisUserCache
 from src.domain.exceptions import UserAlreadyExistsError, UserNotFoundError
 from src.domain.model import User
 from src.domain.service import UserService
@@ -29,14 +30,14 @@ app = FastAPI(title="API de Gerenciamento de Usuários", lifespan=lifespan)
 async def user_not_found_handler(_request: Request, exc: UserNotFoundError):
     return JSONResponse(status_code=exc.code, content={"detail": exc.message})
 
-
 @app.exception_handler(UserAlreadyExistsError)
 async def user_already_exists_handler(_request: Request, exc: UserAlreadyExistsError):
     return JSONResponse(status_code=exc.code, content={"detail": exc.message})
 
-def get_user_service(db: Session = Depends(get_db)):
+def get_user_service(db: Session = Depends(get_db), redis_client = Depends(get_redis)):
     repo = UserRepository(db)
-    return UserService(repo)
+    cache = RedisUserCache(redis_client)
+    return UserService(repo, cache)
 
 @app.post("/usuarios", response_model=User, status_code=201)
 def create_user(user: User, user_service: UserService = Depends(get_user_service)):
